@@ -1,0 +1,37 @@
+# Build output
+backend/target/
+backend/.jqwik-database
+web/dist/
+web/node_modules/
+web/coverage/
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+packages/api-client/dist/
+packages/api-client/node_modules/
+
+# Local toolchain (JDK/Maven) and local database cluster
+.tools/
+.pgdata/
+.pgdata2/
+.run/
+*.log
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Playwright
+playwright-report/
+test-results/
+web/playwright-report/
+web/test-results/

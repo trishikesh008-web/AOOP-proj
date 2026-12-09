@@ -1,0 +1,124 @@
+spring:
+  application:
+    name: slotsnap
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5540/slotsnap}
+    username: ${DB_USER:slotsnap}
+    password: ${DB_PASSWORD:slotsnap}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 2
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        default_batch_fetch_size: 50
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+  mail:
+    host: ${SMTP_HOST:127.0.0.1}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+      mail.smtp.connectiontimeout: 1500
+      mail.smtp.timeout: 1500
+      mail.smtp.writetimeout: 1500
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  compression:
+    enabled: true
+  tomcat:
+    threads:
+      max: 200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  health:
+    mail:
+      enabled: false
+  metrics:
+    tags:
+      application: slotsnap
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:dev-only-jwt-secret-please-override-0123456789abcdef}
+    access-ttl-seconds: ${ACCESS_TTL:900}
+    refresh-ttl-seconds: ${REFRESH_TTL:604800}
+    issuer: slotsnap
+    max-failed-logins: 5
+    lockout-minutes: 15
+    cors-allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:8081,http://127.0.0.1:8081,http://localhost:4173}
+    rate-limit-per-minute: ${RATE_LIMIT_PER_MINUTE:300}
+    expose-verification-token: ${EXPOSE_VERIFICATION_TOKEN:true}
+  booking:
+    payment-hold-minutes: ${PAYMENT_HOLD_MINUTES:10}
+    promotion-hold-minutes: ${PROMOTION_HOLD_MINUTES:15}
+    cancellation-free-hours: 24
+    cancellation-half-refund-hours: 2
+    max-active-bookings-hard-cap: 50
+  pricing:
+    default-peak-multiplier: 1.5
+    default-offpeak-multiplier: 0.8
+    default-weekend-multiplier: 1.3
+  outbox:
+    poll-interval-ms: ${OUTBOX_POLL_MS:1000}
+    batch-size: 50
+    max-attempts: 5
+    base-backoff-ms: 500
+  notifications:
+    from: ${MAIL_FROM:no-reply@slotsnap.local}
+    email-enabled: ${EMAIL_ENABLED:true}
+  jobs:
+    enabled: ${JOBS_ENABLED:true}
+    expiry-interval-ms: ${JOBS_EXPIRY_INTERVAL_MS:60000}
+  seed:
+    enabled: ${APP_SEED:false}
+  demo:
+    gateway: ${PAYMENT_GATEWAY:FAKE}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
+
+logging:
+  level:
+    root: INFO
+    com.slotsnap: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId:-}] %logger{36} - %msg%n"

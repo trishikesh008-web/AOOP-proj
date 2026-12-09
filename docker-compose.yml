@@ -1,0 +1,79 @@
+# SlotSnap full stack: PostgreSQL 16, MailHog (SMTP + web mailbox) and the API.
+#
+#   docker compose up -d --build      # or: make up
+#
+# Every value can be overridden from the shell or a .env file next to this file.
+# Host ports are chosen to avoid a local PostgreSQL on 5432/5540.
+
+name: slotsnap
+
+services:
+  db:
+    image: postgres:16.9-alpine
+    container_name: slotsnap-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-slotsnap}
+      POSTGRES_USER: ${DB_USER:-slotsnap}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-slotsnap}
+      # Tests run in the same database in CI, so keep UTC like the application.
+      TZ: UTC
+    ports:
+      - "${DB_PORT:-5541}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-slotsnap} -d ${DB_NAME:-slotsnap}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: slotsnap-mailhog
+    ports:
+      - "${SMTP_PORT:-1025}:1025"   # SMTP intake used by the backend
+      - "${MAILHOG_UI_PORT:-8025}:8025" # web mailbox at http://localhost:8025
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: slotsnap-api
+    depends_on:
+      db:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-slotsnap}
+      DB_USER: ${DB_USER:-slotsnap}
+      DB_PASSWORD: ${DB_PASSWORD:-slotsnap}
+      SERVER_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-compose-only-jwt-secret-change-me-0123456789abcdef}
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      MAIL_FROM: ${MAIL_FROM:-no-reply@slotsnap.local}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-true}
+      APP_SEED: ${APP_SEED:-true}
+      JOBS_ENABLED: ${JOBS_ENABLED:-true}
+      PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-FAKE}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      JAVA_OPTS: "${JAVA_OPTS:--XX:MaxRAMPercentage=75}"
+    ports:
+      - "${API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    restart: unless-stopped
+
+volumes:
+  db-data:

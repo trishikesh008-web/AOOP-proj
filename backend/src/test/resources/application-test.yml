@@ -1,0 +1,23 @@
+spring:
+  main:
+    banner-mode: "off"
+
+app:
+  # Scheduled jobs are off so the tests drive the outbox explicitly and nothing expires mid-test.
+  jobs:
+    enabled: false
+  seed:
+    enabled: false
+  notifications:
+    email-enabled: false
+  security:
+    rate-limit-per-minute: 100000
+  razorpay:
+    # Test-only secret. Real deployments set RAZORPAY_WEBHOOK_SECRET from the environment.
+    webhook-secret: test-webhook-secret
+
+logging:
+  level:
+    root: WARN
+    com.slotsnap: INFO
+    org.testcontainers: WARN
