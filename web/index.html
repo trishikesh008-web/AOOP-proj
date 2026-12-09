@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="SlotSnap books sports courts, classes and trainers. See live availability, pay online and track your waitlist."
+    />
+    <title>SlotSnap</title>
+    <script>
+      // Set the theme before the first paint so the page does not flash white in dark mode.
+      (function () {
+        try {
+          var stored = localStorage.getItem('slotsnap.theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (error) {
+          /* storage can be blocked; the default light theme is fine */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

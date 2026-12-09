@@ -93,7 +93,7 @@ public class SseHub {
                   try {
                     emitter.send(SseEmitter.event().comment("keep-alive"));
                   } catch (Exception e) {
-                    remove(userId, emitter);
+                    drop(userId, emitter);
                   }
                 }));
   }
@@ -102,22 +102,28 @@ public class SseHub {
     try {
       emitter.send(SseEmitter.event().name(eventName).data(json));
     } catch (Exception e) {
-      remove(userId, emitter);
+      // The browser is gone; unregister the emitter without completing an already failed response.
+      drop(userId, emitter);
     }
   }
 
   private void remove(UUID userId, SseEmitter emitter) {
+    drop(userId, emitter);
+    try {
+      emitter.complete();
+    } catch (Exception ignored) {
+      // already closed
+    }
+  }
+
+  /** Unregisters an emitter whose connection has failed; the container closes the response. */
+  private void drop(UUID userId, SseEmitter emitter) {
     List<SseEmitter> list = emitters.get(userId);
     if (list != null) {
       list.remove(emitter);
       if (list.isEmpty()) {
         emitters.remove(userId);
       }
-    }
-    try {
-      emitter.complete();
-    } catch (Exception ignored) {
-      // already closed
     }
   }
 }

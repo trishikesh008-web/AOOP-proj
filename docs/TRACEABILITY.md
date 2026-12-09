@@ -19,11 +19,11 @@ State legend: **done** (implemented and exercised), **partial**, **open** (not b
 | Payments | Gateway abstraction, signature check, refunds, PDF receipt | done | `scripts/smoke-test.sh` (booking → pay → confirm → PDF) |
 | Payments | Webhook idempotency and reconciliation | done (reconciliation job untested) | `RazorpayWebhookIT`: replay, second event id, bad signature |
 | Notifications | In-app, SMTP, Expo push, preferences, templates | partial | Implemented; email/push not exercised locally (no MailHog/device) |
-| Admin | Dashboard KPIs, CSV, audit, tier edit, outbox monitor | partial | Implemented; UI not built |
+| Admin | Dashboard KPIs, CSV, audit, tier edit, outbox monitor | done | `web/src/pages/admin/*`; checked by hand in the browser |
 | Security | JWT rotation, lockout, rate limit, CORS | done | Login exercised in smoke test |
 | Tests | Unit suite | done | `mvn test` green |
 | Tests | Integration, concurrency (100 joins), ArchUnit | done | `mvn verify`: 54 unit + 8 integration tests green against PostgreSQL 16 |
-| Web | React + TS + Vite + Tailwind + React Query | open | not built |
+| Web | React + TS + Vite + Tailwind + React Query | done | `web/`; `npm run build` green, pages checked by hand |
 | Mobile | Expo app | open | not built |
 | Docs | README, decisions, traceability | done | this file set |
 | Docs | C4, ER, sequence diagrams, Postman, demo script | open | not written |

@@ -1,7 +1,7 @@
 # SlotSnap
 
 Sports court and class booking platform. Backend: Java 21, Spring Boot 3, PostgreSQL 16, Flyway.
-Web and mobile clients are planned; the HTTP API and demo data work today.
+Web client: React, TypeScript, Vite, Tailwind and React Query. The Expo mobile app is planned.
 
 ## What works now
 
@@ -81,6 +81,33 @@ bash scripts/smoke-test.sh
 It checks the public catalogue, login, a court booking, payment confirmation, the PDF receipt,
 class enrolment and the first waitlist position.
 
+## Web client
+
+The web client lives in `web/` and talks to the API on port 8080.
+
+```bash
+# with the API already running (see above)
+cd web
+npm install
+npm run dev        # http://127.0.0.1:5173, /api is proxied to 8080
+```
+
+| Page | What it does |
+| --- | --- |
+| `/` | Court catalogue with sport and search filters |
+| `/courts/:id` | Live slot grid, price breakdown, booking and payment |
+| `/classes` | Classes for the next 7 days, join a seat or the waitlist |
+| `/bookings` | Pay a hold, cancel with a refund quote, download the PDF receipt |
+| `/waitlist` | Positions, promotion holds and class-start countdowns |
+| `/membership` | Plan, credits, plan comparison and saved card |
+| `/notifications` | In-app inbox with read state |
+| `/profile` | Phone and email/push preferences |
+| `/admin` | KPIs, revenue, utilisation, peak hours, bookings, tiers, pricing, audit, outbox |
+
+`npm run build` type-checks and builds into `web/dist`. The client uses the same session for
+live updates: `/api/stream` sends availability and personal events, and those events refresh the
+open screens.
+
 ## Configuration
 
 All settings live in `backend/src/main/resources/application.yml` and can be overridden with
@@ -123,6 +150,6 @@ port 5540 (`scripts/pg-start.ps1`) and create the `slotsnap_test` database on fi
 
 ## Status
 
-This repository contains the backend, the demo seed, the Docker stack, CI and the integration test
-suite. The React web client and the Expo mobile client are not built yet. `docs/TRACEABILITY.md`
-lists every requirement with its current state.
+This repository contains the backend, the React web client, the demo seed, the Docker stack, CI and
+the integration test suite. The Expo mobile client and the diagram and API documents are not built
+yet. `docs/TRACEABILITY.md` lists every requirement with its current state.
