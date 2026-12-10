@@ -1,0 +1,24 @@
+# Keeps the upload small when the Vercel CLI deploys from this folder.
+# The Docker build needs only the Dockerfile, backend/ and web/.
+.git
+.github
+.run
+.tools
+.pgdata
+.pgdata2
+docs
+scripts
+playwright-report
+test-results
+**/node_modules
+web/dist
+web/coverage
+backend/target
+backend/.jqwik-database
+**/*.log
+.env
+.env.*
+!.env.example
+*.pem
+Thumbs.db
+.DS_Store

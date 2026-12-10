@@ -35,3 +35,9 @@ playwright-report/
 test-results/
 web/playwright-report/
 web/test-results/
+
+# Vercel CLI link state
+.vercel
+
+.vercel
+.env*

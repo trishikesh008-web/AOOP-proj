@@ -3,31 +3,54 @@ package com.slotsnap.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import com.slotsnap.config.DatabaseConfig.ConnectionUrl;
 import org.junit.jupiter.api.Test;
 
 class DatabaseConfigTest {
 
   @Test
-  void turnsHostPostgresUrlIntoJdbcUrl() {
-    assertThat(DatabaseConfig.toJdbcUrl("postgres://slotsnap:pw@db:5432/slotsnap"))
-        .isEqualTo("jdbc:postgresql://slotsnap:pw@db:5432/slotsnap");
+  void splitsCredentialsOutOfTheHostUrl() {
+    ConnectionUrl url = ConnectionUrl.parse("postgres://slotsnap:pw@db:5432/slotsnap");
+
+    assertThat(url.jdbcUrl()).isEqualTo("jdbc:postgresql://db:5432/slotsnap");
+    assertThat(url.username()).isEqualTo("slotsnap");
+    assertThat(url.password()).isEqualTo("pw");
   }
 
   @Test
-  void acceptsPostgresqlScheme() {
-    assertThat(DatabaseConfig.toJdbcUrl("postgresql://slotsnap:pw@db/slotsnap"))
-        .isEqualTo("jdbc:postgresql://slotsnap:pw@db/slotsnap");
+  void keepsQueryParametersAndDecodesThePassword() {
+    ConnectionUrl url =
+        ConnectionUrl.parse(
+            "postgres://owner:p%40ss@ep-pooler.neon.tech/neondb?sslmode=require&channel_binding=require");
+
+    assertThat(url.jdbcUrl())
+        .isEqualTo(
+            "jdbc:postgresql://ep-pooler.neon.tech/neondb?sslmode=require&channel_binding=require");
+    assertThat(url.username()).isEqualTo("owner");
+    assertThat(url.password()).isEqualTo("p@ss");
+  }
+
+  @Test
+  void acceptsThePostgresqlSchemeWithoutCredentials() {
+    ConnectionUrl url = ConnectionUrl.parse("postgresql://db.local/slotsnap");
+
+    assertThat(url.jdbcUrl()).isEqualTo("jdbc:postgresql://db.local/slotsnap");
+    assertThat(url.username()).isNull();
+    assertThat(url.password()).isNull();
   }
 
   @Test
   void keepsAnExistingJdbcUrl() {
-    assertThat(DatabaseConfig.toJdbcUrl("jdbc:postgresql://127.0.0.1:5540/slotsnap"))
-        .isEqualTo("jdbc:postgresql://127.0.0.1:5540/slotsnap");
+    ConnectionUrl url = ConnectionUrl.parse("jdbc:postgresql://u:p@127.0.0.1:5540/slotsnap");
+
+    assertThat(url.jdbcUrl()).isEqualTo("jdbc:postgresql://127.0.0.1:5540/slotsnap");
+    assertThat(url.username()).isEqualTo("u");
+    assertThat(url.password()).isEqualTo("p");
   }
 
   @Test
   void rejectsAnUnknownSchemeAndAnEmptyValue() {
-    assertThatIllegalArgumentException().isThrownBy(() -> DatabaseConfig.toJdbcUrl("mysql://db/x"));
-    assertThatIllegalArgumentException().isThrownBy(() -> DatabaseConfig.toJdbcUrl(" "));
+    assertThatIllegalArgumentException().isThrownBy(() -> ConnectionUrl.parse("mysql://db/x"));
+    assertThatIllegalArgumentException().isThrownBy(() -> ConnectionUrl.parse(" "));
   }
 }
