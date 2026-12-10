@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Maps every failure to the shared {@link ApiError} envelope with an appropriate status. */
 @RestControllerAdvice
@@ -131,6 +132,12 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(NoHandlerFoundException.class)
   public ResponseEntity<ApiError> noHandler(NoHandlerFoundException ex) {
     return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Endpoint not found");
+  }
+
+  /** A missing static file such as an old asset name answers 404, not 500. */
+  @ExceptionHandler(NoResourceFoundException.class)
+  public ResponseEntity<ApiError> noResource(NoResourceFoundException ex) {
+    return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Resource not found");
   }
 
   @ExceptionHandler(Exception.class)

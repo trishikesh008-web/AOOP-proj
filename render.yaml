@@ -1,0 +1,43 @@
+# Render blueprint: one web service that serves the web client and the API, and one PostgreSQL
+# database. To deploy, open the Render dashboard, choose New > Blueprint, pick this repository and
+# press Apply. Render then builds the root Dockerfile and gives the service a public HTTPS URL.
+
+databases:
+  - name: slotsnap-db
+    databaseName: slotsnap
+    user: slotsnap
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: slotsnap
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      # Render hands out postgres://user:password@host/database; DatabaseConfig adds the JDBC prefix.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: slotsnap-db
+          property: connectionString
+      - key: DB_POOL_SIZE
+        value: "8"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_SEED
+        value: "true"
+      - key: EMAIL_ENABLED
+        value: "false"
+      - key: JOBS_ENABLED
+        value: "true"
+      - key: PAYMENT_GATEWAY
+        value: FAKE
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "600"
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"

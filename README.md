@@ -108,6 +108,47 @@ npm run dev        # http://127.0.0.1:5173, /api is proxied to 8080
 live updates: `/api/stream` sends availability and personal events, and those events refresh the
 open screens.
 
+## Put it online so everyone can use it
+
+The root `Dockerfile` builds the web client, puts it inside the Spring Boot jar and serves the pages
+and the API from one port. `render.yaml` describes the same thing for Render: one free web service
+and one free PostgreSQL 16 database.
+
+1. Push this repository to GitHub.
+2. Sign in to <https://render.com> with the GitHub account.
+3. Choose **New > Blueprint**, pick the repository and press **Apply**.
+4. Wait for the first build. Render prints the public address, for example
+   `https://slotsnap.onrender.com`. Every page and the API answer on it. Log in with the demo
+   accounts above.
+
+Render fills `DATABASE_URL` from the database, generates `JWT_SECRET` and starts the demo seed
+(`APP_SEED=true`).
+
+What the free plan means:
+
+- The service sleeps after 15 minutes without traffic, so the first visit after a pause takes about
+  a minute to load.
+- The free database is deleted after 30 days. Set `plan: starter` in `render.yaml` for an always-on
+  service and a database that stays.
+- `EMAIL_ENABLED=false` on the public host, so no email is sent. The in-app inbox still works.
+- The public demo uses `PAYMENT_GATEWAY=FAKE`. Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for
+  the Razorpay test mode, and rebuild the client with `VITE_RAZORPAY_KEY_ID` to show its window.
+
+Any other host that runs a Dockerfile works too: the image listens on port 8080 and needs
+`DATABASE_URL` (or `DB_URL`, `DB_USER`, `DB_PASSWORD`) and `JWT_SECRET`.
+
+### One process on this machine
+
+```bash
+cd web && npm run build
+cd ../backend && mvn -DskipTests package
+APP_SEED=true EMAIL_ENABLED=false java -jar target/slotsnap-backend-1.0.0.jar
+# open http://127.0.0.1:8080
+```
+
+The jar picks up `web/dist` on the next `mvn package`. Page routes such as `/bookings` fall back to
+`index.html`; API, actuator and Swagger paths keep their own answers.
+
 ## Configuration
 
 All settings live in `backend/src/main/resources/application.yml` and can be overridden with

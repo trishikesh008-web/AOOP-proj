@@ -19,6 +19,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -79,6 +80,8 @@ public class SecurityConfig {
                         "/api/availability/**",
                         "/api/stream")
                     .permitAll()
+                    .requestMatchers(webUi())
+                    .permitAll()
                     .requestMatchers("/api/admin/**")
                     .hasRole("ADMIN")
                     .requestMatchers("/api/trainer/**")
@@ -100,6 +103,25 @@ public class SecurityConfig {
         .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterAfter(rateLimitFilter, JwtAuthenticationFilter.class);
     return http.build();
+  }
+
+  /**
+   * The web client is served from the same origin as the API, so its page and asset requests need
+   * no token. Every backend path stays outside this matcher and keeps its own rule above or below.
+   */
+  private static RequestMatcher webUi() {
+    return request -> "GET".equals(request.getMethod()) && !isBackendPath(request.getRequestURI());
+  }
+
+  private static boolean isBackendPath(String uri) {
+    String path = uri.startsWith("/") ? uri.substring(1) : uri;
+    int slash = path.indexOf('/');
+    String segment = slash < 0 ? path : path.substring(0, slash);
+    return segment.equals("api")
+        || segment.equals("actuator")
+        || segment.equals("v3")
+        || segment.equals("swagger-ui")
+        || segment.equals("error");
   }
 
   private void writeError(HttpServletResponse response, int status, String code, String message)
