@@ -139,9 +139,11 @@ Any other host that runs a Dockerfile works too: the image listens on port 8080 
 
 ### Vercel
 
+Live site: <https://slotsnap-iota.vercel.app>
+
 Vercel runs HTTP servers from a Dockerfile as a container function, so the same root `Dockerfile`
-deploys there. `vercel.json` selects the container build. Two settings are needed in the Vercel
-project:
+deploys there. `vercel.json` declares one container service (`slotsnap`) and sends all traffic to it.
+The Vercel project needs these settings:
 
 | Setting | Value | Why |
 | --- | --- | --- |
