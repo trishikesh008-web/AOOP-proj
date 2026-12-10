@@ -39,7 +39,8 @@ spring:
       enabled: false
 
 server:
-  port: ${SERVER_PORT:8080}
+  # Vercel hands the HTTP port in PORT; SERVER_PORT wins when both are set.
+  port: ${SERVER_PORT:${PORT:8080}}
   # Runs behind the host proxy, so redirects and links use https:// and the public host name.
   forward-headers-strategy: framework
   error:

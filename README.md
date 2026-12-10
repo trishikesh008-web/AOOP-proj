@@ -137,6 +137,32 @@ What the free plan means:
 Any other host that runs a Dockerfile works too: the image listens on port 8080 and needs
 `DATABASE_URL` (or `DB_URL`, `DB_USER`, `DB_PASSWORD`) and `JWT_SECRET`.
 
+### Vercel
+
+Vercel runs HTTP servers from a Dockerfile as a container function, so the same root `Dockerfile`
+deploys there. `vercel.json` selects the container build. Two settings are needed in the Vercel
+project:
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| `PORT` | `8080` | Vercel sends traffic to port 80 unless `PORT` says otherwise |
+| `DATABASE_URL` | the Postgres URL | The container keeps no data, so the database is outside it |
+
+Use `APP_SEED=true`, `EMAIL_ENABLED=false`, `PAYMENT_GATEWAY=FAKE` and a generated `JWT_SECRET` for
+a public demo. The PostgreSQL integration from the Vercel Marketplace gives `DATABASE_URL`.
+
+```bash
+npx vercel login
+npx vercel env add PORT production        # 8080
+npx vercel env add DATABASE_URL production
+npx vercel env add JWT_SECRET production
+npx vercel env add APP_SEED production    # true
+npx vercel deploy --prod
+```
+
+The container starts the JVM on the first request after it has been idle, so that visit takes about
+a minute. Vercel keeps the container warm for five minutes of traffic.
+
 ### One process on this machine
 
 ```bash
