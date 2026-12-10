@@ -146,6 +146,7 @@ project:
 | Setting | Value | Why |
 | --- | --- | --- |
 | `PORT` | `8080` | Vercel sends traffic to port 80 unless `PORT` says otherwise |
+| `SERVER_PORT` | `8080` | The port the app listens on |
 | `DATABASE_URL` | the Postgres URL | The container keeps no data, so the database is outside it |
 
 Use `APP_SEED=true`, `EMAIL_ENABLED=false`, `PAYMENT_GATEWAY=FAKE` and a generated `JWT_SECRET` for
@@ -154,6 +155,7 @@ a public demo. The PostgreSQL integration from the Vercel Marketplace gives `DAT
 ```bash
 npx vercel login
 npx vercel env add PORT production        # 8080
+npx vercel env add SERVER_PORT production # 8080
 npx vercel env add DATABASE_URL production
 npx vercel env add JWT_SECRET production
 npx vercel env add APP_SEED production    # true
